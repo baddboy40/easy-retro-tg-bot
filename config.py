@@ -1,7 +1,7 @@
 """Конфигурация бота"""
 from pydantic_settings import BaseSettings
-from pydantic import Field
-from typing import Optional
+from pydantic import Field, field_validator
+from typing import Optional, Union
 
 
 class Settings(BaseSettings):
@@ -9,6 +9,19 @@ class Settings(BaseSettings):
     bot_token: str = Field(..., env="BOT_TOKEN")
     database_path: str = Field(default="retro.db", env="DATABASE_PATH")
     system_admin_id: Optional[int] = Field(default=None, env="SYSTEM_ADMIN_ID")
+    
+    @field_validator('system_admin_id', mode='before')
+    @classmethod
+    def parse_system_admin_id(cls, v: Union[str, int, None]) -> Optional[int]:
+        """Преобразует пустую строку в None для system_admin_id"""
+        if v is None or v == '' or (isinstance(v, str) and v.strip() == ''):
+            return None
+        if isinstance(v, str):
+            try:
+                return int(v)
+            except ValueError:
+                return None
+        return v
     
     class Config:
         env_file = ".env"

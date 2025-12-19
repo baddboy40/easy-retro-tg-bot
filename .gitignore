@@ -12,3 +12,6 @@ ENV/
 .venv
 *.log
 
+# Docker data directory
+data/
+

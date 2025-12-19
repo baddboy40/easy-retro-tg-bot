@@ -36,9 +36,27 @@ SYSTEM_ADMIN_ID=your_telegram_user_id_here
    - Скопируйте полученный токен в файл `.env`
 
 4. Запустите бота:
-```bash
-python main.py
-```
+
+   **Вариант 1: Запуск через Docker Compose (рекомендуется)**
+   ```bash
+   # Создайте файл .env с вашими настройками
+   echo "BOT_TOKEN=your_telegram_bot_token_here" > .env
+   echo "SYSTEM_ADMIN_ID=your_telegram_user_id_here" >> .env
+   
+   # Запустите бота
+   docker-compose up -d
+   
+   # Просмотр логов
+   docker-compose logs -f
+   
+   # Остановка бота
+   docker-compose down
+   ```
+
+   **Вариант 2: Запуск напрямую**
+   ```bash
+   python main.py
+   ```
 
 ## Документация
 
@@ -92,7 +110,11 @@ python main.py
 │   ├── retrospectives.py # Управление ретроспективами
 │   └── cards.py         # Работа с карточками и голосованием
 ├── keyboards.py         # Inline клавиатуры для бота
-└── utils.py             # Вспомогательные функции форматирования
+├── utils.py             # Вспомогательные функции форматирования
+├── Dockerfile           # Docker образ для бота
+├── docker-compose.yml   # Docker Compose конфигурация
+├── .dockerignore        # Исключения для Docker
+└── .env.example         # Пример файла с переменными окружения
 ```
 
 ## База данных
@@ -110,6 +132,49 @@ python main.py
 - **aiogram 3.3.0** - современная библиотека для создания Telegram ботов
 - **aiosqlite** - асинхронная работа с SQLite
 - **pydantic** - валидация настроек
+- **Docker** - контейнеризация приложения
+
+## Docker
+
+Проект включает Docker Compose для удобного запуска:
+
+### Требования
+- Docker Engine 20.10+
+- Docker Compose 2.0+
+
+### Быстрый старт
+
+1. Скопируйте `.env.example` в `.env` и заполните необходимые переменные:
+   ```bash
+   cp .env.example .env
+   # Отредактируйте .env файл и укажите BOT_TOKEN
+   ```
+
+2. Запустите бота:
+   ```bash
+   docker-compose up -d
+   ```
+
+3. Просмотр логов:
+   ```bash
+   docker-compose logs -f
+   ```
+
+4. Остановка бота:
+   ```bash
+   docker-compose down
+   ```
+
+### Важные замечания
+
+- База данных сохраняется в директории `./data` на хосте
+- При первом запуске директория `data` будет создана автоматически
+- Для обновления бота после изменений кода:
+  ```bash
+  docker-compose down
+  docker-compose build --no-cache
+  docker-compose up -d
+  ```
 
 ## Разработка
 
